@@ -9,7 +9,6 @@ from alembic import context
 from app.core.config import settings
 from app.db.database import Base
 
-# Register all SQLAlchemy models with Alembic.
 import app.models  # noqa: F401
 
 
@@ -19,6 +18,15 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
+
+
+def get_connect_args():
+    args = {}
+
+    if settings.database_hostaddr:
+        args["hostaddr"] = settings.database_hostaddr
+
+    return args
 
 
 def run_migrations_offline():
@@ -35,15 +43,13 @@ def run_migrations_offline():
 
 
 def run_migrations_online():
-
     connectable = create_engine(
-    settings.database_url,
-    poolclass=NullPool,
-    pool_pre_ping=True,
-    connect_args={
-        "hostaddr": "77.112.129.102",
-    },
-)
+        settings.database_url,
+        poolclass=NullPool,
+        pool_pre_ping=True,
+        connect_args=get_connect_args(),
+    )
+
     try:
         with connectable.connect() as connection:
             context.configure(

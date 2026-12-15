@@ -59,6 +59,7 @@ class ReaderCredential(Base):
         ),
     )
 
+
 class Document(Base):
     """Current state of each document within a company."""
 
@@ -81,45 +82,53 @@ class Document(Base):
     )
 
     __table_args__ = (
-    UniqueConstraint(
-        "company_id", "document_id",
-        name="uq_document_company_document"
-    ),
-    Index("ix_documents_company_supplier", "company_id", "supplier"),
-    CheckConstraint(
-    """
-    (
-        operation = 'upsert'
-        AND withdrawn = FALSE
-        AND supplier IS NOT NULL
-        AND visibility IS NOT NULL
-        AND excerpt IS NOT NULL
+        UniqueConstraint(
+            "company_id",
+            "document_id",
+            name="uq_document_company_document",
+        ),
+        Index(
+            "ix_documents_company_supplier",
+            "company_id",
+            "supplier",
+        ),
+        CheckConstraint(
+            """
+            (
+                operation = 'upsert'
+                AND withdrawn = FALSE
+                AND supplier IS NOT NULL
+                AND visibility IS NOT NULL
+                AND excerpt IS NOT NULL
+            )
+            OR
+            (
+                operation = 'withdraw'
+                AND withdrawn = TRUE
+                AND supplier IS NULL
+                AND visibility IS NULL
+                AND excerpt IS NULL
+            )
+            """,
+            name="ck_document_operation_consistency",
+        ),
+        CheckConstraint(
+            "revision > 0",
+            name="ck_document_positive_revision",
+        ),
+        CheckConstraint(
+            "operation IN ('upsert', 'withdraw')",
+            name="ck_document_valid_operation",
+        ),
+        CheckConstraint(
+            "visibility IS NULL OR visibility IN ('operations', 'finance')",
+            name="ck_document_valid_visibility",
+        ),
     )
-    OR
-    (
-        operation = 'withdraw'
-        AND withdrawn = TRUE
-        AND supplier IS NULL
-        AND visibility IS NULL
-        AND excerpt IS NULL
-    )
-    """,
-    name="ck_document_operation_consistency",
-),
-    CheckConstraint("revision > 0", name="ck_document_positive_revision"),
-    CheckConstraint(
-        "operation IN ('upsert', 'withdraw')",
-        name="ck_document_valid_operation",
-    ),
-    CheckConstraint(
-        "visibility IS NULL OR visibility IN ('operations', 'finance')",
-        name="ck_document_valid_visibility",
-    ),
-)
 
 
 class DocumentRevision(Base):
-    """Immutable history of every accepted document revision."""
+    """History of accepted document revisions."""
 
     __tablename__ = "document_revisions"
 
@@ -137,43 +146,47 @@ class DocumentRevision(Base):
     excerpt: Mapped[str | None] = mapped_column(Text)
 
     __table_args__ = (
-    UniqueConstraint(
-        "company_id", "document_id", "revision",
-        name="uq_revision_company_document_revision"
-    ),
-    CheckConstraint(
-    """
-    (
-        operation = 'upsert'
-        AND supplier IS NOT NULL
-        AND visibility IS NOT NULL
-        AND excerpt IS NOT NULL
+        UniqueConstraint(
+            "company_id",
+            "document_id",
+            "revision",
+            name="uq_revision_company_document_revision",
+        ),
+        CheckConstraint(
+            """
+            (
+                operation = 'upsert'
+                AND supplier IS NOT NULL
+                AND visibility IS NOT NULL
+                AND excerpt IS NOT NULL
+            )
+            OR
+            (
+                operation = 'withdraw'
+                AND supplier IS NULL
+                AND visibility IS NULL
+                AND excerpt IS NULL
+            )
+            """,
+            name="ck_revision_operation_consistency",
+        ),
+        CheckConstraint(
+            "revision > 0",
+            name="ck_revision_positive_revision",
+        ),
+        CheckConstraint(
+            "operation IN ('upsert', 'withdraw')",
+            name="ck_revision_valid_operation",
+        ),
+        CheckConstraint(
+            "visibility IS NULL OR visibility IN ('operations', 'finance')",
+            name="ck_revision_valid_visibility",
+        ),
     )
-    OR
-    (
-        operation = 'withdraw'
-        AND supplier IS NULL
-        AND visibility IS NULL
-        AND excerpt IS NULL
-    )
-    """,
-    name="ck_revision_operation_consistency",
-),
-    
-    CheckConstraint("revision > 0", name="ck_revision_positive_revision"),
-    CheckConstraint(
-        "operation IN ('upsert', 'withdraw')",
-        name="ck_revision_valid_operation",
-    ),
-    CheckConstraint(
-        "visibility IS NULL OR visibility IN ('operations', 'finance')",
-        name="ck_revision_valid_visibility",
-    ),
-)
 
 
 class IngestedEvent(Base):
-    """Records event IDs to make retries and conflicts detectable."""
+    """Records event IDs for retry and conflict detection."""
 
     __tablename__ = "ingested_events"
 
@@ -181,13 +194,16 @@ class IngestedEvent(Base):
     company_id: Mapped[int] = mapped_column(
         ForeignKey("companies.id"), nullable=False
     )
-    event_id: Mapped[str] = mapped_column(String(200), nullable=False)
+    event_id: Mapped[str] = mapped_column(
+        String(200), nullable=False
+    )
     payload: Mapped[dict] = mapped_column(JSONB, nullable=False)
     status: Mapped[str] = mapped_column(String(30), nullable=False)
 
     __table_args__ = (
         UniqueConstraint(
-            "company_id", "event_id",
-            name="uq_event_company_event"
+            "company_id",
+            "event_id",
+            name="uq_event_company_event",
         ),
     )

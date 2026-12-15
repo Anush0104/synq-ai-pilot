@@ -1,0 +1,13 @@
+.git
+.github
+.linux-venv
+.venv
+venv
+__pycache__
+.pytest_cache
+.mypy_cache
+.ruff_cache
+.env
+.local_credentials.json
+events.jsonl
+*.pyc
