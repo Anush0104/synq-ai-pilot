@@ -20,18 +20,9 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 
-def get_connect_args():
-    args = {}
-
-    if settings.database_hostaddr:
-        args["hostaddr"] = settings.database_hostaddr
-
-    return args
-
-
 def run_migrations_offline():
     context.configure(
-        url=settings.database_url,
+        url=settings.sqlalchemy_database_url,
         target_metadata=target_metadata,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
@@ -44,10 +35,9 @@ def run_migrations_offline():
 
 def run_migrations_online():
     connectable = create_engine(
-        settings.database_url,
+        settings.sqlalchemy_database_url,
         poolclass=NullPool,
         pool_pre_ping=True,
-        connect_args=get_connect_args(),
     )
 
     try:
