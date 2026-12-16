@@ -1,10 +1,11 @@
-# Runtime dependencies (pinned; tested together with Python 3.12/3.13)
-fastapi==0.168.1
-starlette==1.10.0
-uvicorn[standard]==0.58.0
-SQLAlchemy==2.1.10
+fastapi==0.162.5
+starlette==1.7.0
+uvicorn==0.54.0
+SQLAlchemy==2.0.59
 psycopg[binary]==3.3.10
 alembic==1.20.1
 pydantic==2.14.4
-pydantic-settings==2.16.4
+pydantic-settings==2.15.0
 httpx==0.29.0
+pytest==9.2.0
+python-dotenv==1.2.4
