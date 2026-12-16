@@ -1,0 +1,12 @@
+.git
+.venv
+venv
+.linux-venv
+**/__pycache__
+.pytest_cache
+.env
+.env.*
+.local_credentials.json
+*.pyc
+tests
+docs

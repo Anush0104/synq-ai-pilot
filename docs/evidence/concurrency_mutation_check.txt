@@ -1,0 +1,16 @@
+# Mutation check: SELECT ... FOR UPDATE on the company row removed from app/api/events.py
+$ pytest -q -s tests/test_concurrency.py
+parallel revisions: [(1, 200, 'stale'), (2, 200, 'stale'), (3, 503, 'error'), (4, 200, 'stale'), (5, 200, 'stale'), (6, 200, 'stale'), (7, 200, 'applied'), (8, 503, 'error'), (9, 200, 'applied'), (10, 503, 'error')]
+parallel retries: ['applied', 'error', 'error', 'error', 'error', 'error', 'error', 'error', 'error', 'retry']
+parallel conflicts: [(200, 'applied'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (503, 'error'), (503, 'error'), (503, 'error'), (503, 'error')]
+FAILED tests/test_concurrency.py::test_parallel_revisions_keep_the_highest - ...
+FAILED tests/test_concurrency.py::test_parallel_identical_event_is_applied_once
+FAILED tests/test_concurrency.py::test_parallel_conflicting_copies_of_one_revision
+FAILED tests/test_concurrency.py::test_parallel_feeds_of_two_companies_do_not_interfere
+4 failed in 0.82s
+
+# Lock restored
+parallel revisions: [(1, 200, 'stale'), (2, 200, 'stale'), (3, 200, 'stale'), (4, 200, 'applied'), (5, 200, 'stale'), (6, 200, 'stale'), (7, 200, 'stale'), (8, 200, 'stale'), (9, 200, 'applied'), (10, 200, 'applied')]
+parallel retries: ['applied', 'retry', 'retry', 'retry', 'retry', 'retry', 'retry', 'retry', 'retry', 'retry']
+parallel conflicts: [(200, 'applied'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict')]
+4 passed in 0.78s

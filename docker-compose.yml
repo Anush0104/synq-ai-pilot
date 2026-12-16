@@ -1,0 +1,62 @@
+# Local fallback that mirrors the Neon deployment with containers.
+#   docker compose up -d db
+#   docker compose run --rm migrate
+#   docker compose run --rm seed          # writes ./.local_credentials.json
+#   docker compose up -d api
+#   docker compose run --rm replay
+#   docker compose run --rm smoke
+# To point at Neon instead, put DATABASE_URL / MIGRATION_DATABASE_URL in
+# .env and skip the db service.
+x-app: &app
+  build: .
+  environment:
+    DATABASE_URL: ${DATABASE_URL:-postgresql://synq:synq@db:5432/synq}
+    MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:-postgresql://synq:synq@db:5432/synq}
+    SYNQ_CREDENTIALS_FILE: /creds/.local_credentials.json
+    SYNQ_API_URL: http://api:8000
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: synq
+      POSTGRES_PASSWORD: synq
+      POSTGRES_DB: synq
+    ports: ["5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U synq"]
+      interval: 2s
+      retries: 20
+
+  migrate:
+    <<: *app
+    command: alembic upgrade head
+    profiles: [tools]
+
+  seed:
+    <<: *app
+    user: root
+    command: python -m scripts.seed
+    volumes: ["./:/creds"]
+    profiles: [tools]
+
+  api:
+    <<: *app
+    container_name: synq-api
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/ready')"]
+      interval: 5s
+      retries: 10
+
+  replay:
+    <<: *app
+    command: python -m scripts.replay
+    volumes: ["./:/creds:ro"]
+    profiles: [tools]
+
+  smoke:
+    <<: *app
+    command: python -m scripts.smoke
+    volumes: ["./:/creds:ro"]
+    profiles: [tools]

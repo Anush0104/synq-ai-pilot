@@ -1,0 +1,56 @@
+POST /answers  {question: 'What are the payment terms?'}
+
+alder_operations  Kite Bearings     200 answered               net_days=30    terms-02@r1 "Payment terms: net 30 days."
+alder_operations  Finch Metals      200 insufficient_evidence  net_days=None  
+alder_operations  Cedar Components  200 insufficient_evidence  net_days=None  
+alder_operations  Wren Plastics     200 insufficient_evidence  net_days=None  
+alder_operations  Nobody Ltd        200 insufficient_evidence  net_days=None  
+
+alder_finance     Kite Bearings     200 conflicting_evidence   net_days=None  terms-01@r3 "Payment terms: net 45 days.", terms-02@r1 "Payment terms: net 30 days."
+alder_finance     Finch Metals      200 insufficient_evidence  net_days=None  
+alder_finance     Cedar Components  200 insufficient_evidence  net_days=None  
+alder_finance     Wren Plastics     200 answered               net_days=75    terms-05@r2 "Payment terms: net 75 days."
+alder_finance     Nobody Ltd        200 insufficient_evidence  net_days=None  
+
+birch_operations  Kite Bearings     200 answered               net_days=90    terms-01@r1 "Payment terms: net 90 days."
+birch_operations  Finch Metals      200 insufficient_evidence  net_days=None  
+birch_operations  Cedar Components  200 insufficient_evidence  net_days=None  
+birch_operations  Wren Plastics     200 insufficient_evidence  net_days=None  
+birch_operations  Nobody Ltd        200 insufficient_evidence  net_days=None  
+
+birch_finance     Kite Bearings     200 answered               net_days=90    terms-01@r1 "Payment terms: net 90 days."
+birch_finance     Finch Metals      200 insufficient_evidence  net_days=None  
+birch_finance     Cedar Components  200 insufficient_evidence  net_days=None  
+birch_finance     Wren Plastics     200 insufficient_evidence  net_days=None  
+birch_finance     Nobody Ltd        200 insufficient_evidence  net_days=None  
+
+reader on /events      -> 403 {"detail":"Credential is not allowed to use this endpoint"}
+feed on /answers       -> 403 {"detail":"Credential is not allowed to use this endpoint"}
+out-of-scope question  -> 422 {"detail":{"status":"unsupported_question","supported_questions":["What are the payment terms?"]}}
+bad token              -> 401 {"detail":"Invalid credentials"}
+
+Final current state (documents table):
+ company | document_id | revision | operation | withdrawn | visibility |     supplier     
+---------+-------------+----------+-----------+-----------+------------+------------------
+ Alder   | terms-01    |        3 | upsert    | f         | finance    | Kite Bearings
+ Alder   | terms-02    |        1 | upsert    | f         | operations | Kite Bearings
+ Alder   | terms-03    |        4 | withdraw  | t         |            | 
+ Alder   | terms-04    |        1 | upsert    | f         | operations | Cedar Components
+ Alder   | terms-05    |        2 | upsert    | f         | finance    | Wren Plastics
+ Birch   | terms-01    |        1 | upsert    | f         | operations | Kite Bearings
+(6 rows)
+
+ company | event_id |       status       
+---------+----------+--------------------
+ Alder   | evt-001  | applied
+ Birch   | evt-001  | applied
+ Alder   | evt-002  | applied
+ Alder   | evt-003  | stale
+ Alder   | evt-004  | duplicate_revision
+ Alder   | evt-005  | applied
+ Alder   | evt-006  | applied
+ Alder   | evt-007  | stale
+ Alder   | evt-008  | applied
+ Alder   | evt-009  | applied
+(10 rows)
+

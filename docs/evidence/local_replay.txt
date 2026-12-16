@@ -1,0 +1,49 @@
+$ alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade  -> fabe8f6858c4, create initial database schema
+INFO  [alembic.runtime.migration] Running upgrade fabe8f6858c4 -> b7d1c2e4a901, ingest timestamps and supplier lookup index
+
+$ python -m scripts.seed
+Seeded companies ['Alder', 'Birch']; 6 credentials written to .local_credentials.json
+
+$ curl -s localhost:8000/ready
+{"status":"ready","database":"connected","migration":"b7d1c2e4a901"}
+
+$ python -m scripts.replay
+line  feed        event_id doc       rev  http  status
+   1  alder_feed  evt-001  terms-01    1  200   applied
+   2  birch_feed  evt-001  terms-01    1  200   applied
+   3  alder_feed  evt-002  terms-01    3  200   applied
+   4  alder_feed  evt-003  terms-01    2  200   stale
+   5  alder_feed  evt-002  terms-01    3  200   retry
+   6  alder_feed  evt-004  terms-01    2  200   duplicate_revision
+   7  alder_feed  evt-005  terms-02    1  200   applied
+   8  alder_feed  evt-006  terms-03    4  200   applied
+   9  alder_feed  evt-007  terms-03    3  200   stale
+  10  alder_feed  evt-008  terms-04    1  200   applied
+  11  alder_feed  evt-009  terms-05    2  200   applied
+  12  alder_feed  evt-010  terms-01    2  409   revision_conflict
+
+11 succeeded, 1 rejected (the last Alder line is an expected 409)
+
+$ python -m scripts.replay   # second run: everything is a retry, 409 repeats, replay continues
+line  feed        event_id doc       rev  http  status
+   1  alder_feed  evt-001  terms-01    1  200   retry
+   2  birch_feed  evt-001  terms-01    1  200   retry
+   3  alder_feed  evt-002  terms-01    3  200   retry
+   4  alder_feed  evt-003  terms-01    2  200   retry
+   5  alder_feed  evt-002  terms-01    3  200   retry
+   6  alder_feed  evt-004  terms-01    2  200   retry
+   7  alder_feed  evt-005  terms-02    1  200   retry
+   8  alder_feed  evt-006  terms-03    4  200   retry
+   9  alder_feed  evt-007  terms-03    3  200   retry
+  10  alder_feed  evt-008  terms-04    1  200   retry
+  11  alder_feed  evt-009  terms-05    2  200   retry
+  12  alder_feed  evt-010  terms-01    2  409   revision_conflict
+
+11 succeeded, 1 rejected (the last Alder line is an expected 409)
+
+$ python -m scripts.smoke
+GET /ready -> 200 {'status': 'ready', 'database': 'connected', 'migration': 'b7d1c2e4a901'}
+POST /answers as alder_operations -> 200 status=answered net_days=30 citations=1

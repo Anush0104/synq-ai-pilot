@@ -1,0 +1,69 @@
+$ TEST_DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:5432/synq_test pytest -v -s
+============================= test session starts ==============================
+collecting ... collected 57 items
+
+
+parallel revisions: [(1, 200, 'stale'), (2, 200, 'stale'), (3, 200, 'stale'), (4, 200, 'stale'), (5, 200, 'stale'), (6, 200, 'stale'), (7, 200, 'stale'), (8, 200, 'stale'), (9, 200, 'stale'), (10, 200, 'applied')]
+PASSED
+tests/test_concurrency.py::test_parallel_identical_event_is_applied_once 
+parallel retries: ['applied', 'retry', 'retry', 'retry', 'retry', 'retry', 'retry', 'retry', 'retry', 'retry']
+PASSED
+tests/test_concurrency.py::test_parallel_conflicting_copies_of_one_revision 
+parallel conflicts: [(200, 'applied'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict'), (409, 'revision_conflict')]
+PASSED
+tests/test_concurrency.py::test_parallel_feeds_of_two_companies_do_not_interfere PASSED
+tests/test_events.py::test_higher_withdrawal_then_stale_update_stays_withdrawn PASSED
+tests/test_events.py::test_withdraw_arriving_before_any_upsert_blocks_older_upserts PASSED
+tests/test_events.py::test_retry_ignores_key_order_and_is_not_reapplied PASSED
+tests/test_events.py::test_retry_of_a_stale_event_is_still_retry PASSED
+tests/test_events.py::test_same_event_id_changed_contents_is_409 PASSED
+tests/test_events.py::test_new_id_same_revision_same_fields_is_duplicate_revision PASSED
+tests/test_events.py::test_new_id_same_revision_different_fields_is_409_even_when_stale PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>0] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>1] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>2] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>3] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>4] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>5] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>6] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>7] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>8] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>9] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>10] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>11] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>12] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>13] PASSED
+tests/test_events.py::test_malformed_events_are_4xx_and_change_nothing[<lambda>14] PASSED
+tests/test_events.py::test_non_object_bodies_are_4xx[not json] PASSED
+tests/test_events.py::test_non_object_bodies_are_4xx[[]] PASSED
+tests/test_events.py::test_non_object_bodies_are_4xx["x"] PASSED
+tests/test_events.py::test_non_object_bodies_are_4xx[{}] PASSED
+tests/test_events.py::test_database_error_rolls_back_and_retry_succeeds PASSED
+tests/test_events.py::test_missing_or_bad_token_is_401 PASSED
+tests/test_events.py::test_reader_cannot_ingest[alder_operations] PASSED
+tests/test_events.py::test_reader_cannot_ingest[alder_finance] PASSED
+tests/test_events.py::test_reader_cannot_ingest[birch_finance] PASSED
+tests/test_events.py::test_feed_cannot_read_answers PASSED
+tests/test_events.py::test_company_comes_from_credential_not_body PASSED
+tests/test_events.py::test_operations_never_falls_back_when_latest_is_finance PASSED
+tests/test_events.py::test_newer_revision_of_one_document_does_not_overrule_another PASSED
+tests/test_events.py::test_line_matching_is_strict PASSED
+tests/test_fixture_replay.py::test_replay_statuses_in_file_order PASSED
+tests/test_fixture_replay.py::test_final_state_after_replay PASSED
+tests/test_fixture_replay.py::test_second_replay_is_all_retries_and_continues_past_409 PASSED
+tests/test_fixture_replay.py::test_answers_after_replay[alder_operations-Kite Bearings-answered-30-cited0] PASSED
+tests/test_fixture_replay.py::test_answers_after_replay[alder_finance-Kite Bearings-conflicting_evidence-None-cited1] PASSED
+tests/test_fixture_replay.py::test_answers_after_replay[birch_operations-Kite Bearings-answered-90-cited2] PASSED
+tests/test_fixture_replay.py::test_answers_after_replay[birch_finance-Kite Bearings-answered-90-cited3] PASSED
+tests/test_fixture_replay.py::test_answers_after_replay[alder_finance-Finch Metals-insufficient_evidence-None-cited4] PASSED
+tests/test_fixture_replay.py::test_answers_after_replay[alder_finance-Cedar Components-insufficient_evidence-None-cited5] PASSED
+tests/test_fixture_replay.py::test_answers_after_replay[alder_finance-Wren Plastics-answered-75-cited6] PASSED
+tests/test_fixture_replay.py::test_answers_after_replay[alder_operations-Wren Plastics-insufficient_evidence-None-cited7] PASSED
+tests/test_fixture_replay.py::test_answers_after_replay[birch_finance-Wren Plastics-insufficient_evidence-None-cited8] PASSED
+tests/test_fixture_replay.py::test_citation_is_the_exact_source_line PASSED
+tests/test_fixture_replay.py::test_restricted_and_absent_supplier_look_identical PASSED
+tests/test_fixture_replay.py::test_supplier_and_question_normalisation PASSED
+tests/test_fixture_replay.py::test_partial_supplier_name_does_not_match PASSED
+tests/test_fixture_replay.py::test_out_of_scope_question_is_422 PASSED
+
+============================== 57 passed in 1.92s ==============================

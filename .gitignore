@@ -1,0 +1,32 @@
+
+# Python environments
+.venv/
+venv/
+.linux-venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Testing and coverage
+.coverage
+htmlcov/
+
+# Build files
+dist/
+build/
+
+# IDE and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local credentials
+.local_credentials.json
