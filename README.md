@@ -198,11 +198,11 @@ The same image and the same commands run against a Postgres 16 container instead
 ### Deployment evidence
 
 * Production Neon smoke check: `GET /ready -> 200` (database connected, migration `b7d1c2e4a901`); `POST /answers -> 200`, `answered`, `net_days=30`, one citation. See `docs/evidence/`.
-* Neon `synq-rehearsal` branch: downgrade and upgrade both succeeded; final migration `b7d1c2e4a901 (head)`. See `docs/evidence/migration_rehearsal.txt`.
+* Neon migration rehearsal: downgrade and upgrade both succeeded; final migration `b7d1c2e4a901 (head)`. See `docs/evidence/migration_rehearsal.txt`.
 * Demo access: shared privately with the reviewer, not in this repo.
 
 ---
 
 ## 5. AI assistance disclosure
 
-A coding assistant helped me plan and implement parts of the Python API, database migrations, tests, and documentation, and helped debug deployment issues. I personally ran the 57-test suite, local and production smoke checks, fixture replay against the deployed service, and a rollback/re-apply rehearsal on a separate Neon branch. I reviewed the resulting command outputs and verified the deployed readiness and answer responses.
+A coding assistant helped me plan and implement parts of the Python API, database migrations, tests, and documentation, and helped debug deployment issues. I personally ran the 57-test suite, local fixture replay, local and production smoke checks, and a migration downgrade/re-apply rehearsal. I reviewed the resulting command outputs and verified the deployed readiness and answer responses.
