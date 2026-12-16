@@ -1,0 +1,12 @@
+2026-12-16T14:07:25+00:00
+$ curl -i http://localhost:8000/ready
+  % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+                                 Dload  Upload  Total   Spent   Left   Speed
+  0      0   0      0   0      0      0      0                              0  0      0   0      0   0      0      0      0           00:01              0100     68 100     68   0      0     45      0   00:01   00:01             45100     68 100     68   0      0     45      0   00:01   00:01             45100     68 100     68   0      0     45      0   00:01   00:01             45
+HTTP/1.1 200 OK
+date: Wed, 16 Dec 2026 14:07:24 GMT
+server: uvicorn
+content-length: 68
+content-type: application/json
+
+{"status":"ready","database":"connected","migration":"b7d1c2e4a901"}

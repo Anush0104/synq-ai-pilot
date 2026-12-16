@@ -1,18 +1,13 @@
-Neon branch: synq-rehearsal
-Connection: Direct (host verified; no pooler)
-
-alembic current (before):
+2026-12-16T14:22:03+00:00
+$ alembic downgrade -1
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running downgrade b7d1c2e4a901 -> fabe8f6858c4, ingest timestamps and supplier lookup index
+$ alembic upgrade head
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
+INFO  [alembic.runtime.migration] Running upgrade fabe8f6858c4 -> b7d1c2e4a901, ingest timestamps and supplier lookup index
+$ alembic current
+INFO  [alembic.runtime.migration] Context impl PostgresqlImpl.
+INFO  [alembic.runtime.migration] Will assume transactional DDL.
 b7d1c2e4a901 (head)
-
-alembic downgrade -1:
-Running downgrade b7d1c2e4a901 -> fabe8f6858c4
-SUCCESS
-
-alembic upgrade head:
-Running upgrade fabe8f6858c4 -> b7d1c2e4a901
-SUCCESS
-
-alembic current (after):
-b7d1c2e4a901 (head)
-
-Result: Migration rollback and re-application successful.

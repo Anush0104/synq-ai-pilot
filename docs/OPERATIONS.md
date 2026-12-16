@@ -33,7 +33,7 @@ For support staff, the full trail for a document is in `document_revisions` (eve
 * Credentials are created by a seed script. There is no rotation or expiry endpoint yet.
 * Only one question, and a strict line format. `Payment terms: Net 30 days`, or terms written in prose, return `insufficient_evidence` (safe, but may frustrate users).
 * No rate limiting and no metrics endpoint; observability is the access log.
-* The container image could not be built in my own sandbox (Docker Hub was blocked there). It was built and run on: _TODO: your machine / host_.
+* The Docker image was built locally on the developer machine using `docker build --no-cache -t synq-ai-pilot:local .`. It was run with Docker Compose and local PostgreSQL; migrations completed and `GET /ready` returned HTTP 200 with database connected and migration `b7d1c2e4a901`. Captured output: `docs/evidence/local_docker_smoke.txt`.
 
 **Next priority:** structured metrics (counts per status per company) and an alert on the share of 409 and 503 responses. This is the fastest way to see a misbehaving feed before the customer does.
 
