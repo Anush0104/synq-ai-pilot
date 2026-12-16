@@ -1,2 +1,4 @@
+2026-12-16T14:39:06+00:00
+$ python -m scripts.smoke --url https://synq-ai-pilot-1.onrender.com --credentials ~/.synq-demo-creds.json
 GET /ready -> 200 {'status': 'ready', 'database': 'connected', 'migration': 'b7d1c2e4a901'}
 POST /answers as alder_operations -> 200 status=answered net_days=30 citations=1
