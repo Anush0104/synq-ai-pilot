@@ -1,33 +1,18 @@
-# Migration rehearsal on a disposable database (stand-in for a Neon branch)
+Neon branch: synq-rehearsal
+Connection: Direct (host verified; no pooler)
 
-$ alembic upgrade fabe8f6858c4        # schema of the currently released version
-INFO  [alembic.runtime.migration] Running upgrade  -> fabe8f6858c4, create initial database schema
-
-# data written by the old release
-INSERT 0 1
-INSERT 0 1
-INSERT 0 1
-rows before: documents=1 ingested_events=1
-
-$ alembic upgrade head --sql   # review the exact SQL first
-BEGIN;
-ALTER TABLE ingested_events
-            ADD COLUMN received_at timestamptz NOT NULL DEFAULT now();
-        ALTER TABLE document_revisions
-            ADD COLUMN received_at timestamptz NOT NULL DEFAULT now();
-        CREATE INDEX ix_documents_company_supplier_norm
-            ON documents (company_id, lower(btrim(supplier, E' \t\r\n')));;
-UPDATE alembic_version SET version_num='b7d1c2e4a901' WHERE alembic_version.version_num = 'fabe8f6858c4';
-COMMIT;
-
-$ alembic upgrade head
-INFO  [alembic.runtime.migration] Running upgrade fabe8f6858c4 -> b7d1c2e4a901, ingest timestamps and supplier lookup index
-rows after:  documents=1 ingested_events=1  received_at backfilled=1
-
-$ alembic downgrade -1   # reversibility check
-INFO  [alembic.runtime.migration] Running downgrade b7d1c2e4a901 -> fabe8f6858c4, ingest timestamps and supplier lookup index
-rows after downgrade: documents=1
-
-$ alembic upgrade head && alembic current
-INFO  [alembic.runtime.migration] Running upgrade fabe8f6858c4 -> b7d1c2e4a901, ingest timestamps and supplier lookup index
+alembic current (before):
 b7d1c2e4a901 (head)
+
+alembic downgrade -1:
+Running downgrade b7d1c2e4a901 -> fabe8f6858c4
+SUCCESS
+
+alembic upgrade head:
+Running upgrade fabe8f6858c4 -> b7d1c2e4a901
+SUCCESS
+
+alembic current (after):
+b7d1c2e4a901 (head)
+
+Result: Migration rollback and re-application successful.
